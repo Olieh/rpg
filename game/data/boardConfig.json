@@ -1,0 +1,13 @@
+{
+  "boardWidth": 17,
+  "boardHeight": 17,
+  "xMin": 1,
+  "xMax": 17,
+  "yMin": 1,
+  "yMax": 17,
+  "cellWidthPx": 52,
+  "cellHeightPx": 80,
+  "cellSizePx": 56,
+  "topPlayer": 2,
+  "bottomPlayer": 1
+}

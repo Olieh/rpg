@@ -1,0 +1,20 @@
+{
+  "tipos": [
+    {
+      "id": "armadilha_dano",
+      "tipo": "Armadilha",
+      "efeito": "dano",
+      "valorEfeito": 2,
+      "condicaoDeAtivacao": "unidade_inimiga_entra",
+      "descricao": "Causa dano quando uma unidade inimiga entra na casa."
+    },
+    {
+      "id": "armadilha_imobiliza",
+      "tipo": "Armadilha",
+      "efeito": "imobiliza",
+      "valorEfeito": 1,
+      "condicaoDeAtivacao": "unidade_inimiga_entra",
+      "descricao": "Imobiliza a unidade inimiga por 1 turno."
+    }
+  ]
+}

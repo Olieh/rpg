@@ -1,0 +1,14 @@
+{
+  "victoryCondition": "rei_inimigo_morto",
+  "maxPlayers": 2,
+  "maxMovementPerUnit": 4,
+  "attackRange": 1,
+  "attackIncludesDiagonals": true,
+  "maxSoldadosPorTurno": 1,
+  "maxArmadilhasPorTurno": 1,
+  "vidaMin": 1,
+  "vidaMax": 10,
+  "ataqueMin": 1,
+  "ataqueMax": 10,
+  "damageFormula": "vida_alvo = vida_alvo - ataque_atacante"
+}

@@ -1,0 +1,20 @@
+# Sistema e IDE
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dependências (se um dia usar npm)
+node_modules/
+
+# Variáveis de ambiente (evitar commitar chaves)
+.env
+.env.local
+.env.*.local
+
+# Opcional: descomente se não quiser commitar suas chaves do Supabase
+# game/data/supabaseConfig.json

@@ -1,0 +1,24 @@
+{
+  "tipos": [
+    {
+      "id": "rei",
+      "tipo": "Rei",
+      "vida": 10,
+      "ataque": 2,
+      "passos": 4,
+      "habilidade": "Líder",
+      "invocavel": false,
+      "quantidadeInicial": 1
+    },
+    {
+      "id": "soldado",
+      "tipo": "Soldado",
+      "vida": 4,
+      "ataque": 3,
+      "passos": 4,
+      "habilidade": "Combate",
+      "invocavel": true,
+      "quantidadeInicial": 0
+    }
+  ]
+}

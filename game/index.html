@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo Tático de Cartas — Tabuleiro</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: #1a1a2e;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    h1 { font-size: 1.2rem; margin-bottom: 8px; text-align: center; }
+    #game-status {
+      margin-bottom: 12px;
+      font-weight: bold;
+      text-align: center;
+    }
+    #board-container {
+      border: 2px solid #0f3460;
+      background: #16213e;
+      border-radius: 4px;
+    }
+    #board-wrapper {
+      margin-top: 8px;
+      margin-bottom: 12px;
+      max-height: 75vh;
+      overflow: auto;
+      width: fit-content;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #board-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+    #board-wrapper .board-label {
+      font-size: 0.9rem;
+      color: #aaa;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .board-cell {
+      border: 1px solid #0f3460;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px;
+    }
+    .board-cell .unit-card-top {
+      font-size: 0.65em;
+      font-weight: bold;
+      opacity: 0.95;
+      white-space: nowrap;
+      align-self: flex-start;
+      width: 100%;
+      text-align: center;
+    }
+    .board-cell .unit-icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+    .board-cell .unit-icon {
+      flex-shrink: 0;
+    }
+    .board-cell .unit-stats {
+      font-size: 0.7em;
+      opacity: 0.95;
+      white-space: nowrap;
+    }
+    .board-cell .unit-life-bar {
+      width: 100%;
+      height: 6px;
+      min-height: 6px;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.35);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .board-cell .unit-life-fill {
+      height: 100%;
+      background: #22c55e;
+      border-radius: 2px;
+      transition: width 0.2s ease;
+    }
+    .board-axis-cell {
+      border: 1px solid #0f3460;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #888;
+      background: #0f3460;
+      user-select: none;
+    }
+    .board-axis-corner {
+      background: #0d2137;
+    }
+    .board-cell:hover { background: #0f3460; }
+    .board-cell.cell-move { background: #2d5a27; }
+    .board-cell.cell-attack { background: #5a2727; }
+    .board-cell.cell-selected {
+      box-shadow: 0 0 0 3px #22c55e;
+      position: relative;
+      z-index: 1;
+    }
+    .board-cell.unit-p1 { background: #1d4ed8; color: #fff; }
+    .board-cell.unit-p2 { background: #b91c1c; color: #fff; }
+    .board-cell.trap { background: #3d2c29; }
+    .board-cell.board-cell-wall {
+      background: #374151;
+      cursor: default;
+      border-color: #1f2937;
+    }
+    .board-cell.board-cell-wall:hover { background: #374151; }
+    #actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      padding: 8px 14px;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { background: #c73e54; }
+    button:disabled { background: #555; cursor: not-allowed; }
+    #map-edit-panel {
+      margin-top: 12px;
+      max-width: 100%;
+      display: none;
+    }
+    #map-export-area {
+      width: 100%;
+      max-width: 400px;
+      min-height: 120px;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 8px;
+      background: #0d2137;
+      color: #eee;
+      border: 1px solid #0f3460;
+      border-radius: 4px;
+      display: none;
+      margin-bottom: 8px;
+    }
+    #btn-export-map { display: none; }
+    #btn-copy-map { display: none; }
+    #multiplayer-panel { display: none; margin-top: 12px; text-align: center; }
+    #multiplayer-links { display: none; margin-top: 8px; }
+    #multiplayer-links input { width: 100%; max-width: 400px; padding: 6px; margin: 4px 0; font-size: 12px; }
+    #multiplayer-link-info { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Jogo Tático de Cartas</h1>
+  <p id="game-status">Carregando…</p>
+  <div id="board-wrapper">
+    <p class="board-label">Tabuleiro</p>
+    <div id="board-container"></div>
+  </div>
+  <div id="actions">
+    <button type="button" id="btn-pass-turn">Passar turno</button>
+    <button type="button" id="btn-map-edit">Modo criação de mapa</button>
+    <button type="button" id="btn-export-map">Exportar mapa</button>
+    <button type="button" id="btn-create-online" style="display: none;">Criar partida online</button>
+    <button type="button" id="btn-refresh-online" style="display: none;">Atualizar</button>
+  </div>
+  <div id="multiplayer-panel">
+    <p id="multiplayer-link-info" style="display: none;"></p>
+    <div id="multiplayer-links">
+      <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 4px;">Jogador 1 (você) — Jogador 2 (envie o link abaixo ao amigo)</p>
+      <input type="text" id="multiplayer-link-p1" readonly placeholder="Link Jogador 1">
+      <input type="text" id="multiplayer-link-p2" readonly placeholder="Link Jogador 2">
+      <button type="button" id="btn-copy-link-p1">Copiar link Jogador 1</button>
+      <button type="button" id="btn-copy-link-p2">Copiar link Jogador 2</button>
+    </div>
+  </div>
+  <div id="map-edit-panel">
+    <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 6px;">Cole o JSON em <strong>data/mapConfig.json</strong> e recarregue a página.</p>
+    <textarea id="map-export-area" readonly></textarea>
+    <button type="button" id="btn-copy-map">Copiar JSON</button>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    window.supabase = { createClient };
+  </script>
+  <script src="js/board.js"></script>
+  <script src="js/movementSystem.js"></script>
+  <script src="js/combatSystem.js"></script>
+  <script src="js/turnSystem.js"></script>
+  <script src="js/multiplayer.js"></script>
+  <script src="js/game.js"></script>
+  <script>
+    document.getElementById('btn-pass-turn').addEventListener('click', function () {
+      Game.passTurn();
+    });
+    document.getElementById('btn-map-edit').addEventListener('click', function () {
+      Game.toggleMapEditMode();
+    });
+    document.getElementById('btn-export-map').addEventListener('click', function () {
+      Game.exportMapConfig();
+    });
+    document.getElementById('btn-copy-map').addEventListener('click', function () {
+      Game.copyMapToClipboard();
+    });
+    document.getElementById('btn-create-online').addEventListener('click', function () {
+      Game.createOnlineGame();
+    });
+    document.getElementById('btn-refresh-online').addEventListener('click', function () {
+      Game.refreshOnlineGame();
+    });
+    document.getElementById('btn-copy-link-p1').addEventListener('click', function () {
+      var btn = this;
+      var inp = document.getElementById('multiplayer-link-p1');
+      if (inp && inp.value) navigator.clipboard.writeText(inp.value).then(function () { btn.textContent = 'Copiado!'; setTimeout(function () { btn.textContent = 'Copiar link Jogador 1'; }, 1500); });
+    });
+    document.getElementById('btn-copy-link-p2').addEventListener('click', function () {
+      var btn = this;
+      var inp = document.getElementById('multiplayer-link-p2');
+      if (inp && inp.value) navigator.clipboard.writeText(inp.value).then(function () { btn.textContent = 'Copiado!'; setTimeout(function () { btn.textContent = 'Copiar link Jogador 2'; }, 1500); });
+    });
+  </script>
+</body>
+</html>
